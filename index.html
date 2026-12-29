@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>شجرة قبيلة المواسمة من العضيلات من مطير</title>
+  <style>
+    :root{
+      --paper:#efe3ca;--paper2:#e3d2b0;--ink:#231a11;--muted:#685743;
+      --trunk:#b58657;--trunk-dark:#6b4629;--leaf:#2f6f44;--leaf-dark:#1d4a2c;
+      --gold:#b8862d;--line:#c9b284;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:"Amiri","Noto Naskh Arabic",system-ui,sans-serif;
+      background:radial-gradient(circle at 50% 0%,#fbf6eb 0%,var(--paper) 65%,var(--paper2) 100%);
+      color:var(--ink);min-height:100vh;
+    }
+    header{
+      position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+      background:#efe3caee;border-bottom:2px solid var(--gold);
+      padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    }
+    .brand strong{font-size:20px;color:var(--trunk-dark);display:block}
+    .brand span{font-size:12px;color:var(--muted)}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    button,input,select{
+      font-family:inherit;border-radius:12px;border:1px solid var(--line);
+      background:#fffdf8;color:var(--ink);padding:8px 12px;font-size:14px;cursor:pointer;
+    }
+    button.primary{background:linear-gradient(135deg,var(--leaf),var(--leaf-dark));color:#fff;border:0;font-weight:700}
+    button.gold{background:linear-gradient(135deg,#dfb65b,#b8862d);color:#1f1405;border:0;font-weight:700}
+    input{cursor:text;min-width:190px}
+    .layout{max-width:1440px;margin:18px auto;padding:0 16px 60px;display:grid;grid-template-columns:1fr 310px;gap:18px}
+    @media(max-width:1040px){.layout{grid-template-columns:1fr}}
+    .canvas-card{
+      background:repeating-linear-gradient(45deg,#fffdf8 0,#fffdf8 14px,#faf3e4 14px,#faf3e4 28px);
+      border:4px solid var(--gold);border-radius:26px;
+      padding:18px;box-shadow:0 14px 40px #3e271518;overflow:auto;position:relative;
+    }
+    .frame-note{
+      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+      font-size:13px;color:var(--muted);margin-bottom:10px;
+    }
+    .tree-viewport{
+      min-width:1120px;position:relative;transform-origin:top center;transition:transform .2s ease;
+    }
+    svg.branches{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+    .nodes-layer{position:relative;z-index:2}
+    .node{
+      position:absolute;transform:translate(-50%,-50%);
+      padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;
+      white-space:nowrap;cursor:pointer;transition:transform .15s,box-shadow .15s;user-select:none;
+    }
+    .node:hover{transform:translate(-50%,-56%) scale(1.06);box-shadow:0 6px 16px #00000024}
+    .node.trunk{
+      background:linear-gradient(135deg,#d8b182,#b58657);
+      color:#231407;border:2px solid #6b4629;border-radius:14px;min-width:152px;text-align:center;font-size:14.5px;
+    }
+    .node.branch{
+      background:linear-gradient(145deg,#3e8555,#215232);
+      color:#f4fff7;border:1.5px solid #9ad3ad;font-size:13.5px;
+    }
+    .node.leaf{
+      background:linear-gradient(145deg,#55a36e,#2d6d42);
+      color:#fff;border:1px solid #bce6c9;font-size:12px;padding:4px 10px;
+    }
+    .node.selected{outline:3px solid #d97706;outline-offset:2px}
+    .node.dim{opacity:.22}
+    .side{display:flex;flex-direction:column;gap:14px}
+    .panel{background:#fffdf7;border:1.5px solid var(--line);border-radius:20px;padding:16px}
+    .panel h3{margin:0 0 8px;color:var(--trunk-dark);font-size:17px}
+    .chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+    .caption-box{
+      position:sticky;bottom:10px;margin-top:12px;background:#f7efe0ee;border:1.5px solid var(--gold);
+      border-radius:16px;padding:10px 16px;text-align:center;font-weight:700;color:var(--trunk-dark);
+    }
+    @media print{header,.side,.toolbar{display:none!important}.canvas-card{border:0;box-shadow:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>🌳 شجرة قبيلة المواسمة من العضيلات من مطير</strong>
+      <span>مرتبة بنفس تسلسل الصورة المرفقة — عمود النسب والفروع</span>
+    </div>
+    <div class="toolbar">
+      <input id="searchBox" type="search" placeholder="ابحث عن اسم..." />
+      <button id="zoomIn" type="button">تكبير +</button>
+      <button id="zoomOut" type="button">تصغير -</button>
+      <button id="zoomReset" type="button">100%</button>
+      <button class="primary" id="expandAll" type="button">فتح الكل</button>
+      <button id="collapseBranches" type="button">طي الفروع</button>
+      <button id="compactView" type="button">عرض مريح</button>
+      <button class="gold" id="printBtn" type="button">طباعة</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="canvas-card">
+      <div class="frame-note" style="flex-wrap:wrap">
+        <span>اضغط على أي اسم لتحديده، واضغط مرة ثانية لطي/فتح فروعه</span>
+        <span style="display:flex;gap:8px;align-items:center"><strong id="statsText"></strong><button type="button" id="resetDataBtn" style="padding:4px 10px;font-size:12px">استعادة الأصل</button></span>
+      </div>
+      <div class="tree-viewport" id="viewport">
+        <svg class="branches" id="svgLines"></svg>
+        <div class="nodes-layer" id="nodesLayer"></div>
+      </div>
+      <div class="caption-box">شجرة قبيلة المواسمه من العضيلات من مطير</div>
+    </section>
+
+    <aside class="side">
+      <div class="panel" id="detailPanel">
+        <h3>تفاصيل الاسم</h3>
+        <p style="color:var(--muted);margin:0">اختر اسماً من الشجرة.</p>
+      </div>
+      <div class="panel">
+        <h3>إضافة اسم أو فرع</h3>
+        <form id="addForm" style="display:flex;flex-direction:column;gap:8px">
+          <select id="parentSelect"></select>
+          <input id="childName" type="text" placeholder="الاسم الجديد..." required />
+          <button class="primary" type="submit">إضافة</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'mawasima_tree_ordered_v1';
+    const DEFAULT_TREE = {
+      id:'ghatfan', name:'غطفان', role:'trunk', children:[
+        { id:'abdullah', name:'عبدالله', role:'trunk', children:[
+          { id:'awf1', name:'عوف', role:'trunk', children:[
+            { id:'bahsha', name:'بهشه', role:'trunk', children:[
+              { id:'awf2', name:'عوف', role:'trunk', children:[
+                { id:'yazid', name:'يزيد', role:'trunk', children:[
+                  { id:'ibad', name:'عباد', role:'trunk', children:[
+                    { id:'mizghat', name:'مزغت', role:'trunk', children:[
+                      { id:'kamil', name:'كامل', role:'trunk', children:[
+                        { id:'musab', name:'مصعب', role:'trunk', children:[
+                          { id:'yazid_udhail', name:'يزيد (عضيل)', role:'trunk', children:[
+                            { id:'murshid', name:'مرشد (العقض)', role:'trunk', children:[
+                              { id:'mawsam_root', name:'موسم', role:'trunk', children:[
+                                { id:'jaaroor', name:'جعرور (العقض)', role:'trunk', children:[
+                                  { id:'wusayyis', name:'وصيوص', role:'branch', children:[
+                                    { id:'hadhil', name:'هاذل', role:'leaf', children:[
+                                      { id:'salah', name:'صلاح', role:'leaf', children:[{ id:'thalab', name:'ثلاب', role:'leaf', children:[] }] }
+                                    ]},
+                                    { id:'salhi', name:'صلحي', role:'leaf', children:[
+                                      { id:'mudhaykir', name:'مذيكر', role:'leaf', children:[] },
+                                      { id:'mudhakkar', name:'مذكر', role:'leaf', children:[] },
+                                      { id:'urayj', name:'عريج', role:'leaf', children:[] },
+                                      { id:'shakir', name:'شاكر', role:'leaf', children:[] },
+                                      { id:'muslih1', name:'مصلح', role:'leaf', children:[] }
+                                    ]},
+                                    { id:'salih', name:'صالح', role:'leaf', children:[] }
+                                  ]},
+                                  { id:'ali', name:'علي', role:'branch', children:[
+                                    { id:'muhayzil', name:'مهذل', role:'leaf', children:[] },
+                                    { id:'muthayb', name:'مثيب', role:'branch', children:[
+                                      { id:'khulaywi', name:'خليوي', role:'branch', children:[
+                                        { id:'daifallah1', name:'ضيف الله', role:'leaf', children:[] },
+                                        { id:'huraymis', name:'حريمس', role:'leaf', children:[] },
+                                        { id:'marzouq', name:'مرزوق', role:'leaf', children:[] },
+                                        { id:'fatim', name:'فاطم', role:'leaf', children:[] },
+                                        { id:'dafi', name:'ضافي', role:'leaf', children:[] },
+                                        { id:'dufyan', name:'ضفيان', role:'leaf', children:[] },
+                                        { id:'daifallah2', name:'ضيف الله', role:'leaf', children:[] },
+                                        { id:'mushakhkhis', name:'مشخص', role:'leaf', children:[] },
+                                        { id:'ayidh', name:'عايض', role:'leaf', children:[] },
+                                        { id:'matar', name:'مطر', role:'leaf', children:[] },
+                                        { id:'jazal', name:'جازل', role:'leaf', children:[] }
+                                      ]},
+                                      { id:'dhiyab1', name:'ذياب', role:'leaf', children:[] },
+                                      { id:'dhiyab2', name:'ذيب', role:'leaf', children:[] },
+                                      { id:'ataqan', name:'عتقان', role:'leaf', children:[] }
+                                    ]},
+                                    { id:'zayid', name:'زايد', role:'leaf', children:[] },
+                                    { id:'munaja', name:'مناجا', role:'leaf', children:[] },
+                                    { id:'khalaf1', name:'خلف', role:'leaf', children:[] }
+                                  ]},
+                                  { id:'naim', name:'ناعم', role:'branch', children:[
+                                    { id:'mughli', name:'مغلي', role:'leaf', children:[] },
+                                    { id:'habab', name:'حباب', role:'leaf', children:[] },
+                                    { id:'hayyan', name:'حيان', role:'leaf', children:[] },
+                                    { id:'nayif1', name:'نايف', role:'branch', children:[
+                                      { id:'ali_n', name:'علي', role:'leaf', children:[] },
+                                      { id:'bayyan', name:'بيان', role:'leaf', children:[] },
+                                      { id:'mawsam_b', name:'موسم', role:'branch', children:[
+                                        { id:'nuwayif', name:'نويف', role:'leaf', children:[] },
+                                        { id:'muslih2', name:'مصلح', role:'leaf', children:[] },
+                                        { id:'suwaylih', name:'سويلح', role:'leaf', children:[] },
+                                        { id:'khalaf2', name:'خلف', role:'leaf', children:[] },
+                                        { id:'nayyaf', name:'نياف', role:'leaf', children:[] },
+                                        { id:'saad', name:'ساعد', role:'leaf', children:[] },
+                                        { id:'safaran', name:'سفران', role:'leaf', children:[] },
+                                        { id:'matir', name:'ماطر', role:'leaf', children:[] },
+                                        { id:'wasiman', name:'وسيمان', role:'leaf', children:[] }
+                                      ]}
+                                    ]}
+                                  ]},
+                                  { id:'ghali', name:'غالي', role:'branch', children:[
+                                    { id:'salman1', name:'سلمان', role:'leaf', children:[] },
+                                    { id:'muslim1', name:'مسلم', role:'branch', children:[
+                                      { id:'ataqan2', name:'عتقان', role:'leaf', children:[] },
+                                      { id:'badran', name:'بدران', role:'leaf', children:[] },
+                                      { id:'suwaylim', name:'سويلم', role:'leaf', children:[] },
+                                      { id:'hamoud', name:'حمود', role:'leaf', children:[] },
+                                      { id:'najim', name:'ناجم', role:'leaf', children:[] },
+                                      { id:'atiyyah', name:'عطية', role:'leaf', children:[] },
+                                      { id:'khalaf3', name:'خلف', role:'leaf', children:[] },
+                                      { id:'habib', name:'حبيب', role:'branch', children:[
+                                        { id:'awadah', name:'عواضه', role:'leaf', children:[] },
+                                        { id:'safar', name:'سفر', role:'leaf', children:[] },
+                                        { id:'nayish', name:'نايش', role:'leaf', children:[] },
+                                        { id:'musfir', name:'مسفير', role:'leaf', children:[] },
+                                        { id:'murji', name:'مرجي', role:'leaf', children:[
+                                          { id:'muslim2', name:'مسلم', role:'leaf', children:[] },
+                                          { id:'salma', name:'سلمى', role:'leaf', children:[] },
+                                          { id:'salman2', name:'سلمان', role:'leaf', children:[] },
+                                          { id:'aliyan', name:'عليان', role:'leaf', children:[] },
+                                          { id:'ali2', name:'علي', role:'leaf', children:[] }
+                                        ]},
+                                        { id:'malhi', name:'ملهي', role:'leaf', children:[] }
+                                      ]}
+                                    ]}
+                                  ]}
+                                ]}
+                              ]}
+                            ]}
+                          ]}
+                        ]}
+                      ]}
+                    ]}
+                  ]}
+                ]}
+              ]}
+            ]}
+          ]}
+        ]}
+      ]
+    };
+
+    let treeData = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_TREE)); }
+      catch { return JSON.parse(JSON.stringify(DEFAULT_TREE)); }
+    })();
+
+    const collapsed = new Set();
+    let selectedId = 'jaaroor';
+    let zoom = 1;
+    const $ = id => document.getElementById(id);
+
+    function collectAll(node, out = []) {
+      out.push(node);
+      (node.children || []).forEach(c => collectAll(c, out));
+      return out;
+    }
+
+    function findNode(node, id, path = []) {
+      const next = [...path, node];
+      if (node.id === id) return { node, path: next };
+      for (const ch of (node.children || [])) {
+        const res = findNode(ch, id, next);
+        if (res) return res;
+      }
+      return null;
+    }
+
+    function populateSelect() {
+      const all = collectAll(treeData);
+      $('parentSelect').innerHTML = all.map(n => `<option value="${n.id}">${n.name}</option>`).join('');
+      if (selectedId) $('parentSelect').value = selectedId;
+      $('statsText').textContent = `إجمالي الأسماء: ${all.length}`;
+    }
+
+    function renderDetail() {
+      const found = findNode(treeData, selectedId) || { node: treeData, path: [treeData] };
+      const { node, path } = found;
+      const kids = node.children || [];
+      $('detailPanel').innerHTML = `
+        <h3>${node.name}</h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">النسب: ${path.map(p => p.name).join(' ← ')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          ${kids.length ? `<button type="button" id="toggleSel">${collapsed.has(node.id) ? 'فتح الفروع' : 'طي الفروع'}</button>` : ''}
+          ${node.id !== treeData.id ? `<button type="button" id="delSel" style="color:#991b1b">حذف</button>` : ''}
+        </div>
+        <strong style="font-size:14px">الذرية المباشرة (${kids.length}):</strong>
+        <div class="chip-list">
+          ${kids.map(k => `<span class="chip" data-pick="${k.id}">${k.name}</span>`).join('') || '<span style="color:var(--muted);font-size:13px">لا توجد فروع مسجلة</span>'}
+        </div>
+      `;
+      $('toggleSel')?.addEventListener('click', () => {
+        if (collapsed.has(node.id)) collapsed.delete(node.id); else collapsed.add(node.id);
+        renderTree();
+      });
+      $('delSel')?.addEventListener('click', () => {
+        const parent = path[path.length - 2];
+        if (!parent) return;
+        parent.children = parent.children.filter(c => c.id !== node.id);
+        selectedId = parent.id;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+        populateSelect(); renderTree();
+      });
+      $('detailPanel').querySelectorAll('[data-pick]').forEach(el => {
+        el.onclick = () => { selectedId = el.dataset.pick; renderTree(); };
+      });
+    }
+
+    function nodeUnits(node, isCollapsed) {
+      const textLen = (node.name || '').length;
+      const ownUnits = Math.max(1.15, textLen * 0.145 + 0.55);
+      const kids = node.children || [];
+      if (isCollapsed(node.id) || !kids.length) return ownUnits;
+      const kidsSum = kids.reduce((acc, k) => acc + nodeUnits(k, isCollapsed), 0);
+      return Math.max(ownUnits, kidsSum);
+    }
+
+    function renderTree() {
+      const q = ($('searchBox').value || '').trim();
+      const trunkChain = [];
+      let cur = treeData;
+      while (cur) {
+        trunkChain.push(cur);
+        const next = (cur.children || []).find(c => c.role === 'trunk');
+        if (!next) break;
+        cur = next;
+      }
+
+      const positions = new Map();
+      const edges = [];
+      const trunkGap = 58;
+      const levelGap = 112;
+      const unitPx = 118;
+
+      const crownRoot = cur;
+      const crownBranches = (crownRoot.children || []).filter(c => c.role !== 'trunk');
+
+      const isCollapsedFn = (id) => collapsed.has(id);
+      const totalUnits = crownBranches.length
+        ? crownBranches.reduce((sum, b) => sum + nodeUnits(b, isCollapsedFn), 0)
+        : 1.5;
+
+      const totalWidth = Math.max(1400, Math.round(totalUnits * unitPx + 360));
+      const centerX = totalWidth / 2;
+      const crownY = 440;
+      const startY = crownY + (trunkChain.length - 1) * trunkGap;
+
+      trunkChain.forEach((n, idx) => {
+        positions.set(n.id, { x: centerX, y: startY - idx * trunkGap, node: n });
+        if (idx > 0) edges.push([trunkChain[idx - 1].id, n.id, true]);
+      });
+
+      if (!collapsed.has(crownRoot.id) && crownBranches.length) {
+        let cursorX = centerX - (totalUnits * unitPx) / 2;
+        crownBranches.forEach((br) => {
+          const units = nodeUnits(br, isCollapsedFn);
+          const spanW = units * unitPx;
+          const bx = cursorX + spanW / 2;
+          const by = crownY - levelGap;
+          positions.set(br.id, { x: bx, y: by, node: br });
+          edges.push([crownRoot.id, br.id, false]);
+
+          const placeSub = (parent, px, py, depth, startX, width) => {
+            if (collapsed.has(parent.id)) return;
+            const kids = parent.children || [];
+            if (!kids.length) return;
+            const kidUnits = kids.map(k => nodeUnits(k, isCollapsedFn));
+            const sumUnits = kidUnits.reduce((a, b) => a + b, 0) || 1;
+            let localX = startX;
+            kids.forEach((ch, idx) => {
+              const w = (kidUnits[idx] / sumUnits) * width;
+              const cx = localX + w / 2;
+              const cy = py - levelGap;
+              positions.set(ch.id, { x: cx, y: cy, node: ch });
+              edges.push([parent.id, ch.id, false]);
+              placeSub(ch, cx, cy, depth + 1, localX, w);
+              localX += w;
+            });
+          };
+
+          placeSub(br, bx, by, 1, cursorX, spanW);
+          cursorX += spanW;
+        });
+      }
+
+      const allPos = [...positions.values()];
+      const minY = Math.min(...allPos.map(p => p.y), 60);
+      const maxY = Math.max(...allPos.map(p => p.y), startY);
+      const padTop = 88;
+      const shiftY = padTop - minY;
+      const totalH = (maxY + shiftY) + 140;
+
+      $('viewport').style.width = `${totalWidth}px`;
+      $('viewport').style.minWidth = `${totalWidth}px`;
+      $('viewport').style.height = `${totalH}px`;
+      $('nodesLayer').style.height = `${totalH}px`;
+      $('svgLines').setAttribute('viewBox', `0 0 ${totalWidth} ${totalH}`);
+
+      const rootY = startY + shiftY + 20;
+      const rootEdge = `<path d="M ${centerX} ${rootY} Q ${centerX - 120} ${rootY + 48} ${centerX - 190} ${rootY + 72} M ${centerX} ${rootY} Q ${centerX + 120} ${rootY + 48} ${centerX + 190} ${rootY + 72}" fill="none" stroke="#6b4629" stroke-width="15" stroke-linecap="round"/>`;
+
+      $('svgLines').innerHTML = rootEdge + edges.map(([a, b, isTrunk]) => {
+        const pa = positions.get(a), pb = positions.get(b);
+        if (!pa || !pb) return '';
+        const ay = pa.y + shiftY, by = pb.y + shiftY;
+        const sw = isTrunk ? 18 : 2.8;
+        const col = isTrunk ? '#6b4629' : '#377b4f';
+        const midY = (ay + by) / 2;
+        return `<path d="M ${pa.x} ${ay} C ${pa.x} ${midY}, ${pb.x} ${midY}, ${pb.x} ${by}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+      }).join('');
+
+      $('nodesLayer').innerHTML = allPos.map(({ x, y, node }) => {
+        const match = !q || node.name.includes(q);
+        const hasKids = (node.children || []).length > 0;
+        const isFolded = hasKids && collapsed.has(node.id);
+        const cls = ['node', node.role || 'leaf', node.id === selectedId ? 'selected' : '', !match ? 'dim' : ''].filter(Boolean).join(' ');
+        const badge = isFolded ? ` <small style="opacity:.88">(${node.children.length})</small>` : '';
+        return `<div class="${cls}" data-id="${node.id}" style="left:${x}px;top:${y + shiftY}px">${node.name}${badge}</div>`;
+      }).join('');
+
+      $('nodesLayer').querySelectorAll('.node').forEach(el => {
+        el.onclick = () => {
+          const id = el.dataset.id;
+          if (selectedId === id) {
+            const found = findNode(treeData, id);
+            if (found && (found.node.children || []).length) {
+              if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+            }
+          }
+          selectedId = id;
+          renderTree();
+        };
+      });
+      renderDetail();
+    }
+
+    $('searchBox').oninput = renderTree;
+    $('zoomIn').onclick = () => { zoom = Math.min(1.5, +(zoom + 0.1).toFixed(2)); $('viewport').style.transform = `scale(${zoom})`; };
+    $('zoomOut').onclick = () => { zoom = Math.max(0.65, +(zoom - 0.1).toFixed(2)); $('viewport').style.transform = `scale(${zoom})`; };
+    $('zoomReset').onclick = () => { zoom = 1; $('viewport').style.transform = 'scale(1)'; };
+    $('expandAll').onclick = () => { collapsed.clear(); renderTree(); };
+    $('collapseBranches').onclick = () => {
+      collapsed.clear();
+      collectAll(treeData).forEach(n => { if (n.role === 'branch' && (n.children || []).length) collapsed.add(n.id); });
+      renderTree();
+    };
+    $('compactView').onclick = () => {
+      collapsed.clear();
+      collectAll(treeData).forEach(n => {
+        if (n.id !== 'jaaroor' && (n.children || []).length >= 4) collapsed.add(n.id);
+      });
+      renderTree();
+    };
+    $('printBtn').onclick = () => window.print();
+
+    $('addForm').onsubmit = e => {
+      e.preventDefault();
+      const parentId = $('parentSelect').value;
+      const name = $('childName').value.trim();
+      if (!name) return;
+      const found = findNode(treeData, parentId);
+      if (!found) return;
+      found.node.children = found.node.children || [];
+      found.node.children.push({ id: `n_${Date.now()}`, name, role: 'leaf', children: [] });
+      collapsed.delete(parentId);
+      $('childName').value = '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+      populateSelect();
+      renderTree();
+    };
+
+    $('resetDataBtn')?.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      treeData = JSON.parse(JSON.stringify(DEFAULT_TREE));
+      collapsed.clear();
+      selectedId = 'jaaroor';
+      populateSelect();
+      renderTree();
+    });
+    collectAll(treeData).forEach(n => {
+      if (n.id !== 'jaaroor' && (n.children || []).length >= 4) collapsed.add(n.id);
+    });
+    populateSelect();
+    renderTree();
+    requestAnimationFrame(() => {
+      const card = document.querySelector('.canvas-card');
+      if (card) card.scrollLeft = Math.max(0, (card.scrollWidth - card.clientWidth) / 2);
+    });
+  </script>
+</body>
+</html>
